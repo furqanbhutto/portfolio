@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interior 3D Visualizer Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: #0b0c0e;
+      color: #f0f0f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .stat-number, .cta-btn, .filter-btn, .nav-links a {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 500;
+    }
+    h2 { font-size: 2.2rem; margin-bottom: 20px; color: #fff; text-transform: uppercase; letter-spacing: 2px; }
+    h3 { color: #fff; }
+
+    .container { max-width:1200px; margin:0 auto; padding:0 20px; }
+    section { padding: 50px 0; }
+
+    .cube-menu {
+      position: fixed; top:20px; right:30px; width:44px; height:44px;
+      transform-style: preserve-3d; animation: spinCube 18s infinite linear;
+      cursor: pointer; z-index: 100;
+    }
+    @keyframes spinCube {
+      0% { transform: rotateX(0deg) rotateY(0deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg); }
+    }
+    .cube-menu div {
+      position: absolute; width:44px; height:44px;
+      border:1px solid rgba(0, 200, 200, 0.3); background: rgba(20,20,30,0.85);
+      display: flex; align-items: center; justify-content: center;
+      font-size:10px; font-weight:700; color:#00bcd4; text-transform:uppercase;
+    }
+    .front  { transform: translateZ(22px); }
+    .back   { transform: rotateY(180deg) translateZ(22px); }
+    .left   { transform: rotateY(-90deg) translateZ(22px); }
+    .right  { transform: rotateY(90deg) translateZ(22px); }
+    .top    { transform: rotateX(90deg) translateZ(22px); }
+    .bottom { transform: rotateX(-90deg) translateZ(22px); }
+
+    .nav-links {
+      position: fixed; top:80px; right:30px; display: flex; flex-direction: column; gap:12px;
+      z-index:99; opacity:0; visibility:hidden; transition:0.3s;
+    }
+    .nav-links.active { opacity:1; visibility:visible; }
+    .nav-links a {
+      color:#00bcd4; text-decoration:none; font-size:13px; background:rgba(0,0,0,0.8);
+      padding:8px 18px; border-radius:4px; border-left:2px solid #ff6600; transition:0.2s;
+    }
+    .nav-links a:hover { background:#ff6600; color:#000; border-left-color:#00bcd4; }
+
+    .hero {
+      height:100vh; min-height:650px; display:flex; align-items:center; padding-left:10%;
+      background: url('images/1.jpg') center/cover no-repeat;
+      position:relative; z-index:1;
+    }
+    .hero::after {
+      content: ''; position:absolute; top:0; left:0; width:100%; height:100%;
+      background: linear-gradient(90deg, rgba(11,12,14,0.85) 40%, rgba(11,12,14,0.3) 100%);
+      z-index:1;
+    }
+    .hero-content { position:relative; z-index:2; max-width:600px; }
+    .hero-content h1 {
+      font-size:3.5rem; color:#fff; margin-bottom:20px; letter-spacing:5px;
+      text-shadow: 0 0 15px rgba(0,188,212,0.3);
+    }
+    .hero-content p { font-size:1.2rem; color:#ccc; margin-bottom:35px; font-family:'Inter',sans-serif; }
+    .cta-btn {
+      display:inline-block; padding:16px 36px; background:#ff6600; color:#000;
+      font-weight:700; text-decoration:none; border-radius:4px; letter-spacing:2px;
+      transition:0.3s; border:none; cursor:pointer;
+    }
+    .cta-btn:hover { background:#00bcd4; box-shadow:0 0 20px rgba(0,188,212,0.3); }
+
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:25px;
+      text-align:center; margin-bottom:50px;
+    }
+    .stat-item { padding:20px; background:rgba(255,255,255,0.02); border-radius:8px; }
+    .stat-number { font-size:2.4rem; color:#ff6600; display:block; margin-bottom:8px; }
+    .stat-label { font-size:0.9rem; color:#aaa; text-transform:uppercase; letter-spacing:1px; }
+
+    .project-grid {
+      display:grid; grid-template-columns:repeat(2, 1fr); gap:30px;
+      margin-top:30px;
+    }
+    @media (max-width:768px) { .project-grid { grid-template-columns:1fr; } }
+
+    .project-card {
+      position:relative; overflow:hidden; border-radius:8px; cursor:pointer;
+      aspect-ratio:4/3; background:#111; box-shadow:0 8px 20px rgba(0,0,0,0.4);
+      transition:transform 0.4s ease, box-shadow 0.4s;
+    }
+    .project-card:hover { transform:scale(1.03); box-shadow:0 15px 35px rgba(0,188,212,0.15); }
+    .project-card img {
+      width:100%; height:100%; object-fit:cover; display:block;
+    }
+
+    .filters {
+      display:flex; justify-content:center; gap:12px; margin-bottom:40px; flex-wrap:wrap;
+    }
+    .filter-btn {
+      background:transparent; border:1px solid #333; color:#aaa; padding:10px 25px;
+      border-radius:25px; font-size:0.85rem; cursor:pointer; transition:0.3s;
+      text-transform:uppercase; letter-spacing:1px;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background:#00bcd4; color:#000; border-color:#00bcd4; box-shadow:0 0 10px rgba(0,188,212,0.2);
+    }
+
+    .services-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:30px; margin-top:30px; }
+    .service-box {
+      background:#141618; padding:35px 30px; border-radius:8px; border-bottom:3px solid #ff6600;
+      transition:0.3s; display:flex; flex-direction:column; gap:15px;
+    }
+    .service-box:hover { transform:translateY(-6px); border-bottom-color:#00bcd4; }
+    .service-icon { font-size:2rem; }
+    .service-box h3 { font-size:1.4rem; margin:0; }
+    .service-box p { color:#bbb; font-size:1rem; line-height:1.6; }
+
+    .about-content { max-width:700px; margin:0 auto; }
+    .about-content p { font-size:1.1rem; margin-bottom:20px; color:#ddd; }
+    .about-list {
+      list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:12px 30px;
+      margin:25px 0; padding:0;
+    }
+    .about-list li { position:relative; padding-left:25px; font-size:1rem; }
+    .about-list li::before { content:"▹"; position:absolute; left:0; color:#ff6600; font-weight:700; }
+
+    .contact-box { max-width:650px; margin:0 auto; text-align:center; }
+    .contact-box p { margin-bottom:30px; color:#bbb; font-size:1.1rem; }
+    .contact-form { display:flex; flex-direction:column; gap:15px; }
+    .contact-form input, .contact-form select, .contact-form textarea {
+      background:#111; border:1px solid #333; padding:14px; color:#fff;
+      border-radius:6px; font-family:'Inter',sans-serif; font-size:1rem;
+    }
+    .contact-form button { align-self:center; }
+
+    .lightbox {
+      position:fixed; top:0; left:0; width:100%; height:100%;
+      background:rgba(0,0,0,0.96); z-index:200; display:none;
+      align-items:center; justify-content:center; flex-direction:column;
+    }
+    .lightbox.active { display:flex; }
+    .lightbox img { max-width:92%; max-height:85%; object-fit:contain; }
+    .close {
+      position:absolute; top:25px; right:35px; font-size:40px; color:#fff; cursor:pointer; z-index:10;
+    }
+
+    footer { text-align:center; padding:30px 0; color:#555; border-top:1px solid #222; margin-top:40px; }
+
+    .section-title { text-align:center; margin-bottom:40px; }
+    .section-title::after {
+      content:''; display:block; width:60px; height:2px; background:#ff6600; margin:15px auto 0;
+    }
+
+    @media (max-width:768px) {
+      .hero { padding-left:5%; }
+      .hero-content h1 { font-size:2.5rem; }
+      .about-list { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cube-menu" id="cubeMenu">
+    <div class="front">VIS</div><div class="back">3D</div><div class="left">ARC</div>
+    <div class="right">HIT</div><div class="top">ECT</div><div class="bottom">URE</div>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <section id="home" class="hero">
+    <div class="hero-content">
+      <h1>VISUALIZE<br>THE UNBUILT</h1>
+      <p>High-End Interior Visualization<br>Focused on lighting, materials, and architectural realism.</p>
+      <a href="#portfolio" class="cta-btn">View Portfolio</a>
+    </div>
+  </section>
+
+  <section id="portfolio">
+    <div class="container">
+      <h2 class="section-title">Selected Works</h2>
+      <!-- Only All and Interior filters now, Exterior removed -->
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="interior">Interior</button>
+      </div>
+      <div class="project-grid" id="projectGrid"></div>
+    </div>
+  </section>
+
+  <section id="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">5+</span>
+          <span class="stat-label">Years Experience</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">100+</span>
+          <span class="stat-label">Completed Visualizations</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">Interior Specialist</span>
+          <span class="stat-label">Specialized Workflow</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">Photoreal</span>
+          <span class="stat-label">Rendering Pipeline</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="container">
+      <h2 class="section-title">What I Do</h2>
+      <div class="services-grid">
+        <!-- Only Interior card now, Exterior removed -->
+        <div class="service-box">
+          <div class="service-icon">🛋️</div>
+          <h3>Interior Visualization</h3>
+          <p>High-detail interior renders focused on mood, realism, and atmosphere.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="container about-content">
+      <h2 class="section-title">About Me</h2>
+      <p>I’m a 3D Architectural Visualizer specializing in high-end interior visualization with over 5 years of experience creating photorealistic architectural renders.</p>
+      <p>My work focuses on realistic lighting, detailed materials, accurate textures, and atmospheric composition to bring interior spaces to life.</p>
+      <p><strong>My expertise includes:</strong></p>
+      <ul class="about-list">
+        <li>Interior Visualization</li>
+        <li>Photorealistic Rendering</li>
+        <li>Material &amp; Lighting Development</li>
+        <li>Architectural Presentation Visuals</li>
+        <li>High-Detail Environment Creation</li>
+        <li>Space Planning &amp; Mood</li>
+      </ul>
+      <p>My goal is to create realistic and visually compelling renders that communicate design intent clearly and beautifully.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container contact-box">
+      <h2 class="section-title">Get In Touch</h2>
+      <p>I'm currently open to full‑time opportunities and interesting collaborations. Feel free to reach out.</p>
+      <form class="contact-form">
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Email" required>
+        <select>
+          <option>Job Opportunity</option>
+          <option>Collaboration</option>
+          <option>Other</option>
+        </select>
+        <textarea rows="4" placeholder="Tell me about the opportunity..."></textarea>
+        <button type="submit" class="cta-btn">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>© 2025 Your Name — Interior Visualizer</footer>
+
+  <div class="lightbox" id="lightbox">
+    <span class="close" id="closeLightbox">&times;</span>
+    <img id="lightboxImg" alt="">
+  </div>
+
+  <script>
+    // ================== YOUR PROJECTS ==================
+    const projects = [
+      // ----- INTERIOR RENDERS (1.jpg to 99.jpg) -----
+      { src: "images/1.jpg", type: "interior" },
+      { src: "images/2.jpg", type: "interior" },
+      { src: "images/3.jpg", type: "interior" },
+      { src: "images/4.jpg", type: "interior" },
+      { src: "images/5.jpg", type: "interior" },
+      { src: "images/6.jpg", type: "interior" },
+      { src: "images/7.jpg", type: "interior" },
+      { src: "images/8.jpg", type: "interior" },
+      { src: "images/9.jpg", type: "interior" },
+      { src: "images/10.jpg", type: "interior" },
+      { src: "images/11.jpg", type: "interior" },
+      { src: "images/12.jpg", type: "interior" },
+      { src: "images/13.jpg", type: "interior" },
+      { src: "images/14.jpg", type: "interior" },
+      { src: "images/15.jpg", type: "interior" },
+      { src: "images/16.jpg", type: "interior" },
+      { src: "images/17.jpg", type: "interior" },
+      { src: "images/18.jpg", type: "interior" },
+      { src: "images/19.jpg", type: "interior" },
+      { src: "images/20.jpg", type: "interior" },
+      { src: "images/21.jpg", type: "interior" },
+      { src: "images/22.jpg", type: "interior" },
+      { src: "images/23.jpg", type: "interior" },
+      { src: "images/24.jpg", type: "interior" },
+      { src: "images/25.jpg", type: "interior" },
+      { src: "images/26.jpg", type: "interior" },
+      { src: "images/27.jpg", type: "interior" },
+      { src: "images/28.jpg", type: "interior" },
+      { src: "images/29.png", type: "interior" },
+      { src: "images/30.png", type: "interior" },
+      { src: "images/31.jpg", type: "interior" },
+      { src: "images/32.jpg", type: "interior" },
+      { src: "images/33.jpg", type: "interior" },
+      { src: "images/34.jpg", type: "interior" },
+      { src: "images/35.jpg", type: "interior" },
+      { src: "images/36.jpg", type: "interior" },
+      { src: "images/37.jpg", type: "interior" },
+      { src: "images/38.jpg", type: "interior" },
+      { src: "images/39.jpg", type: "interior" },
+      { src: "images/40.jpg", type: "interior" },
+      { src: "images/41.jpg", type: "interior" },
+      { src: "images/42.jpg", type: "interior" },
+      { src: "images/43.jpg", type: "interior" },
+      { src: "images/44.jpg", type: "interior" },
+      { src: "images/45.jpg", type: "interior" },
+      { src: "images/46.jpg", type: "interior" },
+      { src: "images/47.jpg", type: "interior" },
+      { src: "images/48.Jpg", type: "interior" },
+      { src: "images/50.jpg", type: "interior" },
+      { src: "images/51.jpg", type: "interior" },
+      { src: "images/52.jpg", type: "interior" },
+      { src: "images/53.jpeg", type: "interior" },
+      { src: "images/54.jpg", type: "interior" },
+      { src: "images/55.jpeg", type: "interior" },
+      { src: "images/56.jpg", type: "interior" },
+      { src: "images/57.jpg", type: "interior" },
+      { src: "images/58.jpg", type: "interior" },
+      { src: "images/59.jpg", type: "interior" },
+      { src: "images/60.jpg", type: "interior" },
+      { src: "images/61.jpg", type: "interior" },
+      { src: "images/62.jpg", type: "interior" },
+      { src: "images/63.jpg", type: "interior" },
+      { src: "images/64.jpg", type: "interior" },
+      { src: "images/65.jpg", type: "interior" },
+      { src: "images/66.jpg", type: "interior" },
+      { src: "images/67.jpg", type: "interior" },
+      { src: "images/68.jpg", type: "interior" },
+      { src: "images/69.jpg", type: "interior" },
+      { src: "images/70.jpg", type: "interior" },
+      { src: "images/71.jpg", type: "interior" },
+      { src: "images/72.jpg", type: "interior" },
+      { src: "images/73.jpg", type: "interior" },
+      { src: "images/74.jpg", type: "interior" },
+      { src: "images/75.jpg", type: "interior" },
+      { src: "images/76.jpg", type: "interior" },
+      { src: "images/77.jpg", type: "interior" },
+      { src: "images/78.jpg", type: "interior" },
+      { src: "images/79.jpg", type: "interior" },
+      { src: "images/80.jpg", type: "interior" },
+      { src: "images/81.jpg", type: "interior" },
+      { src: "images/82.jpg", type: "interior" },
+      { src: "images/83.jpg", type: "interior" },
+      { src: "images/84.jpg", type: "interior" },
+      { src: "images/85.jpg", type: "interior" },
+      { src: "images/86.jpg", type: "interior" },
+      { src: "images/87.jpg", type: "interior" },
+      { src: "images/88.jpg", type: "interior" },
+      { src: "images/89.jpg", type: "interior" },
+      { src: "images/90.jpg", type: "interior" },
+      { src: "images/91.jpg", type: "interior" },
+      { src: "images/92.jpg", type: "interior" },
+      { src: "images/93.jpg", type: "interior" },
+      { src: "images/94.jpg", type: "interior" },
+      { src: "images/95.jpg", type: "interior" },
+      { src: "images/96.jpg", type: "interior" },
+      { src: "images/97.jpg", type: "interior" },
+      { src: "images/98.jpg", type: "interior" },
+      { src: "images/99.jpg", type: "interior" },
+      // Add exterior later if needed:
+      // { src: "images/exterior-1.jpg", type: "exterior" },
+    ];
+
+    // Sort: exterior first (if any), then interior
+    const sortedProjects = [...projects].sort((a, b) => {
+      if (a.type === b.type) return 0;
+      return a.type === 'exterior' ? -1 : 1;
+    });
+
+    const grid = document.getElementById('projectGrid');
+    const filters = document.querySelectorAll('.filter-btn');
+
+    function renderProjects(filter) {
+      grid.innerHTML = '';
+      let filtered;
+      if (filter === 'all') {
+        filtered = sortedProjects;
+      } else {
+        filtered = projects.filter(p => p.type === filter);
+      }
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-msg" style="grid-column:1/-1; text-align:center; color:#555; padding:50px;">No projects in this category yet.</div>';
+        return;
+      }
+      filtered.forEach(proj => {
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.innerHTML = `<img src="${proj.src}" alt="3D Render" loading="lazy">`;
+        card.addEventListener('click', () => openLightbox(proj));
+        grid.appendChild(card);
+      });
+    }
+
+    filters.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filters.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    document.getElementById('closeLightbox').addEventListener('click', () => lightbox.classList.remove('active'));
+    lightbox.addEventListener('click', (e) => { if(e.target === lightbox) lightbox.classList.remove('active'); });
+
+    function openLightbox(proj) {
+      lightboxImg.src = proj.src;
+      lightbox.classList.add('active');
+    }
+
+    document.getElementById('cubeMenu').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('active');
+    });
+
+    renderProjects('all');
+  </script>
+</body>
+</html>
